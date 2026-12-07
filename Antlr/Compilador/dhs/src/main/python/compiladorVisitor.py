@@ -1,4 +1,4 @@
-# Generated from /home/franco/Escritorio/DHS2025/Antlr/Compilador/dhs/src/main/python/compilador.g4 by ANTLR 4.13.1
+# Generated from compilador.g4 by ANTLR 4.13.1
 from antlr4 import *
 if "." in __name__:
     from .compiladorParser import compiladorParser
@@ -86,6 +86,16 @@ class compiladorVisitor(ParseTreeVisitor):
 
     # Visit a parse tree produced by compiladorParser#comparacion.
     def visitComparacion(self, ctx:compiladorParser.ComparacionContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by compiladorParser#opRelacional.
+    def visitOpRelacional(self, ctx:compiladorParser.OpRelacionalContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by compiladorParser#opIgualdad.
+    def visitOpIgualdad(self, ctx:compiladorParser.OpIgualdadContext):
         return self.visitChildren(ctx)
 
 

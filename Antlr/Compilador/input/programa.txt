@@ -1,3 +1,0 @@
-int a = 5    // Falta punto y coma
-int b = (3 + 4;  // Paréntesis mal cerrado
-int c, d e;  // Formato incorrecto (falta coma)

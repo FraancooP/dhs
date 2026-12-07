@@ -1,4 +1,4 @@
-# Generated from /home/franco/Escritorio/DHS2025/Antlr/Compilador/dhs/src/main/python/compilador.g4 by ANTLR 4.13.1
+# Generated from compilador.g4 by ANTLR 4.13.1
 from antlr4 import *
 if "." in __name__:
     from .compiladorParser import compiladorParser
@@ -149,6 +149,24 @@ class compiladorListener(ParseTreeListener):
 
     # Exit a parse tree produced by compiladorParser#comparacion.
     def exitComparacion(self, ctx:compiladorParser.ComparacionContext):
+        pass
+
+
+    # Enter a parse tree produced by compiladorParser#opRelacional.
+    def enterOpRelacional(self, ctx:compiladorParser.OpRelacionalContext):
+        pass
+
+    # Exit a parse tree produced by compiladorParser#opRelacional.
+    def exitOpRelacional(self, ctx:compiladorParser.OpRelacionalContext):
+        pass
+
+
+    # Enter a parse tree produced by compiladorParser#opIgualdad.
+    def enterOpIgualdad(self, ctx:compiladorParser.OpIgualdadContext):
+        pass
+
+    # Exit a parse tree produced by compiladorParser#opIgualdad.
+    def exitOpIgualdad(self, ctx:compiladorParser.OpIgualdadContext):
         pass
 
 

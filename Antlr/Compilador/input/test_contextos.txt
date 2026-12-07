@@ -4,9 +4,9 @@ int y;
 {
     int z = 20;
     y = z + x;
+    
     int sinUsar = 50;
 }
-
 z = 30;
 
 int a;

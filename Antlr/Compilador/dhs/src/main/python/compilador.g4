@@ -41,8 +41,8 @@ WHILE : 'while' ;
 RETURN : 'return' ;
 
 // Literales
-NUMERO_CON_PUNTO : ('+' | '-')? DIGITO+ '.' DIGITO+ ;
-NUMERO : ('+' | '-')? DIGITO+ ;
+NUMERO_CON_PUNTO : DIGITO+ '.' DIGITO+ ;
+NUMERO : DIGITO+ ;
 ID : (LETRA | '_')(LETRA | DIGITO | '_')* ;
 WS : [ \t\r\n] -> skip ;
 OTRO : . ;
@@ -120,10 +120,20 @@ factor : PA exp PC
        | NUMERO_CON_PUNTO
        | NUMERO
        | llamadaFuncion
+       | RESTA factor
+       | SUMA factor
        ;
 
 // ===== COMPARACIONES =====
-comparacion : opal (MENOR | MAYOR | MENORIGUAL | MAYORIGUAL | IGUAL | DIFERENTE) opal ;
+comparacion : opal (opRelacional | opIgualdad) opal ;
+opRelacional : MENOR
+             | MAYOR
+             | MENORIGUAL
+             | MAYORIGUAL
+             ;
+opIgualdad : IGUAL
+           | DIFERENTE
+           ;
 
 // ===== ASIGNACIONES =====
 asignacion : ID ASIG opal

@@ -104,6 +104,37 @@ class TS:
         if not simbolo.inicializado:
             print(f"Error(SEMANTICO): Variable '{nombre}' sin inicializar (linea {linea}) ")
 
+    def declararVariable(self, nombre, tipo, linea):
+        simbolo = ID(nombre, tipo)
+
+        if not self.addSimbolo(simbolo):
+            print(f"Error(SEMANTICO): Variable '{nombre}' ya declarada en el contexto actual (linea {linea}).")
+            return None
+
+        return simbolo
+
+    def inicializarVariable(self, simbolo, tipo_valor, linea):
+        if simbolo is None or tipo_valor is None:
+            return
+        if simbolo.tipo == "int" and tipo_valor == "double":
+            print(f"Error(SEMANTICO): No se puede asignar 'double' a variable 'int' '{simbolo.nombre}' (línea {linea})")
+            return
+        if simbolo.tipo == "double" and tipo_valor == "int":
+            print(f" Advertencia(SEMANTICO): Conversion implícita de 'int' a 'double' en variable '{simbolo.nombre}' (línea {linea})")
+        simbolo.setInicializado()
+
+    def tipoVariable(self, nombre):
+        simbolo = self.buscarSimbolo(nombre)
+        if simbolo is not None:
+            return simbolo.tipo
+        return None
+
+    def inferirTipo(self, tipos):
+        if not tipos or None in tipos:
+            return None
+        if "double" in tipos:
+            return "double"
+        return "int"
 
     def __repr__(self):
         out = []

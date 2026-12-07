@@ -1,3 +1,0 @@
-int a = 5
-int b = (3 + 4;
-int c, d e;

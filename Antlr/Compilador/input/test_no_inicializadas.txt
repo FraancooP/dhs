@@ -1,7 +1,0 @@
-int a;
-int b = 5;
-int c;
-
-c = a + b;
-a = 10;
-b = a + c;
