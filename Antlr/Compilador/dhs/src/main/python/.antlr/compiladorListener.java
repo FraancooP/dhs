@@ -1,4 +1,4 @@
-// Generated from /home/franco/Escritorio/Facultad/DHS/Antlr/Compilador/dhs/src/main/python/compilador.g4 by ANTLR 4.13.1
+// Generated from /home/franco/Escritorio/DHS2025/Antlr/Compilador/dhs/src/main/python/compilador.g4 by ANTLR 4.13.1
 import org.antlr.v4.runtime.tree.ParseTreeListener;
 
 /**
@@ -186,16 +186,6 @@ public interface compiladorListener extends ParseTreeListener {
 	 * @param ctx the parse tree
 	 */
 	void exitExpresionLogica(compiladorParser.ExpresionLogicaContext ctx);
-	/**
-	 * Enter a parse tree produced by {@link compiladorParser#logica}.
-	 * @param ctx the parse tree
-	 */
-	void enterLogica(compiladorParser.LogicaContext ctx);
-	/**
-	 * Exit a parse tree produced by {@link compiladorParser#logica}.
-	 * @param ctx the parse tree
-	 */
-	void exitLogica(compiladorParser.LogicaContext ctx);
 	/**
 	 * Enter a parse tree produced by {@link compiladorParser#listaAsignaciones}.
 	 * @param ctx the parse tree

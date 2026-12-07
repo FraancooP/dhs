@@ -41,6 +41,7 @@ class TS:
     def __init__(self):
         self.contextos = []
         # crear contexto global por defecto
+        self.historial = []
         self.addContexto("global")
 
     @classmethod
@@ -52,6 +53,7 @@ class TS:
     def addContexto(self, nombre="anon"):
         ctx = Contexto(nombre)
         self.contextos.append(ctx)
+        self.historial.append(ctx)
         return ctx
 
     def delContexto(self):
@@ -73,8 +75,38 @@ class TS:
                 return s
         return None
 
+    def verificarNoUsadas(self):
+        for contexto in self.historial:
+            for simbolo in contexto.simbolos.values():
+                if not simbolo.usado:
+                    print(f"Advertencia(SEMANTICO): Variable '{simbolo.nombre}' declarada pero no usada en contexto '{contexto.nombre}'.")
+
+    def asignar(self, noombre, linea, incremento=False):
+        simbolo = self.buscarSimbolo(noombre)
+        if simbolo is None:
+            print(f"Error(SEMANTICO): Variable '{noombre}' no declarada en línea {linea}.")
+            return
+        if incremento:
+            simbolo.setUsado(True)
+            if not simbolo.inicializado:
+                print(f"Error(SEMANTICO): Variable '{noombre}' sin inicializar (linea {linea}) ")
+        simbolo.setInicializado()
+
+    def usarVariable(self, nombre, linea):
+        simbolo = self.buscarSimbolo(nombre)
+
+        if nombre is None:
+            print(f"Error(SEMANTICO): Variable '{nombre}' no declarada en línea {linea}.")
+            return
+
+        simbolo.setUsado()
+
+        if not simbolo.inicializado:
+            print(f"Error(SEMANTICO): Variable '{nombre}' sin inicializar (linea {linea}) ")
+
+
     def __repr__(self):
         out = []
-        for i, ctx in enumerate(self.contextos):
+        for i, ctx in enumerate(self.historial):
             out.append(f"Context[{i}] '{ctx.nombre}': {list(ctx.simbolos.values())}")
         return "\n".join(out)

@@ -7,13 +7,8 @@ from Escucha import Escucha
 
 
 #antlr4 -Dlanguage=Python3 -visitor compilador.g4 -o .
-
-
-
-
-
 def main(argv):
-    archivo = "/home/franco/Escritorio/Facultad/DHS/Antlr/Compilador/input/prueba_con_errores.txt"
+    archivo = "/home/franco/Escritorio/DHS2025/Antlr/Compilador/input/test_contextos.txt"
     if len(argv) > 1:
         archivo = argv[1]
     

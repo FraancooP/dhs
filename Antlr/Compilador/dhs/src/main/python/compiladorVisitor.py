@@ -1,4 +1,4 @@
-# Generated from /home/franco/Escritorio/Facultad/DHS/Antlr/Compilador/dhs/src/main/python/compilador.g4 by ANTLR 4.13.1
+# Generated from /home/franco/Escritorio/DHS2025/Antlr/Compilador/dhs/src/main/python/compilador.g4 by ANTLR 4.13.1
 from antlr4 import *
 if "." in __name__:
     from .compiladorParser import compiladorParser

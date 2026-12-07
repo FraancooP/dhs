@@ -1,4 +1,4 @@
-// Generated from /home/franco/Escritorio/Facultad/DHS/Antlr/Compilador/dhs/src/main/python/compilador.g4 by ANTLR 4.13.1
+// Generated from /home/franco/Escritorio/DHS2025/Antlr/Compilador/dhs/src/main/python/compilador.g4 by ANTLR 4.13.1
 
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.tree.ErrorNode;
@@ -227,18 +227,6 @@ public class compiladorBaseListener implements compiladorListener {
 	 * <p>The default implementation does nothing.</p>
 	 */
 	@Override public void exitExpresionLogica(compiladorParser.ExpresionLogicaContext ctx) { }
-	/**
-	 * {@inheritDoc}
-	 *
-	 * <p>The default implementation does nothing.</p>
-	 */
-	@Override public void enterLogica(compiladorParser.LogicaContext ctx) { }
-	/**
-	 * {@inheritDoc}
-	 *
-	 * <p>The default implementation does nothing.</p>
-	 */
-	@Override public void exitLogica(compiladorParser.LogicaContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *

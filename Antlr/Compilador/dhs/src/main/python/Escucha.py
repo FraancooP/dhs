@@ -23,28 +23,10 @@ class Escucha (compiladorListener) :
 
     def exitPrograma(self, ctx:compiladorParser.ProgramaContext):
         print("Fin del parsing")
-        
-        # NUEVO: Verificar variables no usadas
-        print("\n" + "="*60)
-        print("ANÁLISIS DE USO DE VARIABLES")
-        print("="*60)
-        
-        hay_no_usadas = False
-        for contexto in self.ts.contextos:
-            for nombre, simbolo in contexto.simbolos.items():
-                if not simbolo.usado:
-                    print(f"WARNING SEMÁNTICO: Variable '{nombre}' declarada pero nunca usada")
-                    hay_no_usadas = True
-        
-        if not hay_no_usadas:
-            print("✓ Todas las variables declaradas fueron usadas")
-        
-        # Tabla de símbolos
-        print("\n" + "="*60)
-        print("TABLA DE SÍMBOLOS")
-        print("="*60)
-        print(self.ts)
-
+        # Verificar variables no usadas al final del programa
+        if ctx.parser.getNumberOfSyntaxErrors() == 0:  # Solo si no hay errores sintácticos
+            self.ts.verificarNoUsadas()
+            print(self.ts)  # Mostrar la tabla de símbolos al final del programa
     def enterIwhile(self, ctx:compiladorParser.IwhileContext):
         print("  "*self.indent + "Comienza while")
         self.indent += 1
@@ -159,49 +141,16 @@ class Escucha (compiladorListener) :
         self.ts.delContexto()  # POP: Elimina el tope
     
     def exitAsignacion(self, ctx: compiladorParser.AsignacionContext):
-       
-        nombre_var = None
-        
-        # Detectar el tipo de asignación y extraer el nombre de la variable
         if ctx.ID():
-            nombre_var = ctx.ID().getText()
-        
-        if nombre_var:
-            # Buscar la variable en TODOS los contextos (de actual hacia global)
-            simbolo = self.ts.buscarSimbolo(nombre_var)
-            
-            if simbolo is None:
-                # ERROR SEMÁNTICO: Variable usada sin declarar
-                print(f"ERROR SEMÁNTICO: Variable '{nombre_var}' usada sin declarar (línea {ctx.start.line})")
-            else:
-                # Variable encontrada: marcarla como usada
-                simbolo.setUsado(True)
-                
-                # Si es asignación normal (ID = opal), marcarla como inicializada
-                if ctx.ASIG() and ctx.opal():
-                    simbolo.setInicializado(True)
+            self.ts.asignar(
+                ctx.ID().getText(),
+                ctx.start.line,
+                ctx.ASIG()is None
+            )
     
     def exitFactor(self, ctx: compiladorParser.FactorContext):
-       
         if ctx.ID():
-            nombre_var = ctx.ID().getText()
-            
-            # Buscar la variable en TODOS los contextos
-            simbolo = self.ts.buscarSimbolo(nombre_var)
-            
-            if simbolo is None:
-                # ERROR SEMÁNTICO: Variable usada sin declarar
-                print(f"ERROR SEMÁNTICO: Variable '{nombre_var}' usada sin declarar (línea {ctx.start.line})")
-            else:
-                # Variable encontrada: marcarla como usada
-                simbolo.setUsado(True)
-                
-                # NUEVO: Verificar si está inicializada
-                if not simbolo.inicializado:
-                    print(f"WARNING SEMÁNTICO: Variable '{nombre_var}' usada sin inicializar (línea {ctx.start.line})")
-    
-    # ===== FUNCIONES PARA VERIFICACIÓN DE TIPOS =====
-    
+            self.ts.usarVariable(ctx.ID().getText(), ctx.start.line) 
     def verificar_compatibilidad_tipos(self, tipo_declarado, tipo_valor, nombre, linea):
         """
         Verifica compatibilidad entre tipo declarado y tipo del valor.
