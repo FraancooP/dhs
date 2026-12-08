@@ -2,6 +2,7 @@ from antlr4 import ErrorNode
 from compiladorParser import compiladorParser
 from compiladorListener import compiladorListener
 from tabla_simbolos import TS
+from pathlib import Path
 
 
 class Escucha(compiladorListener):
@@ -22,6 +23,10 @@ class Escucha(compiladorListener):
         if ctx.parser.getNumberOfSyntaxErrors() == 0:
             self.ts.verificarNoUsadas()
             print(self.ts)
+            self.ts.generarTabla()
+            self.ts.generarReporte()
+        else:
+            Path("output/tabla_simbolos.txt").unlink(missing_ok=True)
 
     def enterIwhile(self, ctx: compiladorParser.IwhileContext):
         print("  " * self.indent + "Comienza while")

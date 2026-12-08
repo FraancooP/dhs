@@ -4,7 +4,7 @@ from antlr4 import *
 from compiladorLexer import compiladorLexer
 from compiladorParser import compiladorParser
 from Escucha import Escucha
-
+from Caminante import Caminante
 
 #antlr4 -Dlanguage=Python3 -visitor compilador.g4 -o .
 def main(argv):
@@ -31,6 +31,11 @@ def main(argv):
 
     # Siempre mostrar el reporte de errores sintácticos
     print(error_listener.obtener_reporte())
+
+    if not error_listener.tiene_errores() and not escucha.ts.errores:
+        visitante = Caminante()
+        visitante.visitPrograma(tree)
+        visitante.printNumeroHojas()
 
 if __name__ == '__main__':
     main(sys.argv)

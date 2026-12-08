@@ -1,0 +1,15 @@
+REPORTE DE COMPILACION 
+============================================================
+
+No se encontraron errores sintácticos.
+
+ERRORES SEMANTICOS (2)
+------------------------------------------------------------
+Error(SEMANTICO): Función 'inexistente' no declarada (línea 16)
+Error(SEMANTICO): Función 'multiplicar' declarada pero no definida.
+
+ADVERTENCIAS SEMANTICAS (3)
+------------------------------------------------------------
+Advertencia(SEMANTICO): Función 'dividir' declarada pero no usada.
+Advertencia(SEMANTICO): Función 'restar' declarada pero no usada.
+Advertencia(SEMANTICO): Variable 'sinUsar' declarada pero no usada.

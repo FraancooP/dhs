@@ -1,0 +1,16 @@
+
+============================================================
+REPORTE DE ERRORES SINTÁCTICOS (3 encontrados)
+============================================================
+
+1. [SINTÁCTICO] Línea 6, Columna 14
+   Token: ';'
+   Falta cerrar un parentesis ')'
+
+2. [SINTÁCTICO] Línea 8, Columna 15
+   Token: ';'
+   Falta cerrar un corchete ']'
+
+3. [SINTÁCTICO] Línea 18, Columna 13
+   Token: '<EOF>'
+   Falta cerrar una llave '}'

@@ -52,5 +52,8 @@ class MiErrorListener(ErrorListener):
             reporte += f"\n{i}. [{err['tipo']}] Línea {err['linea']}, Columna {err['columna']}\n"
             reporte += f"   Token: '{err['simbolo']}'\n"
             reporte += f"   {err['mensaje']}\n"
+
+        with open("output/reporte_errores.txt", "w", encoding="utf-8") as archivo:
+            archivo.write(reporte)
         
         return reporte

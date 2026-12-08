@@ -52,7 +52,17 @@ class TS:
         self.contextos = []
         # crear contexto global por defecto
         self.historial = []
+        self.errores = []
+        self.advertencias = []
         self.addContexto("global")
+
+    def error(self, mensaje):
+        self.errores.append(mensaje)
+        print("mensaje")
+
+    def advertencia(self, mensaje):
+        self.advertencias.append(mensaje)
+        print("mensaje")
 
     @classmethod
     def getTablaSimbolo(cls):
@@ -91,10 +101,13 @@ class TS:
 
                 if simbolo.esFuncion:
                     if simbolo.usado and not simbolo.definida:
+                        self.error(f"Error(SEMANTICO): Función '{simbolo.nombre}' declarada pero no definida.")
                         print(f"Error(SEMANTICO): Función '{simbolo.nombre}' declarada pero no definida.")
                     elif not simbolo.usado and simbolo.nombre != "main":
+                        self.advertencia(f"Advertencia(SEMANTICO): Función '{simbolo.nombre}' declarada pero no usada.")
                         print(f"Advertencia(SEMANTICO): Función '{simbolo.nombre}' declarada pero no usada.")
                 elif not simbolo.usado:
+                    self.advertencia(f"Advertencia(SEMANTICO): Variable '{simbolo.nombre}' declarada pero no usada.")
                     print(f"Advertencia(SEMANTICO): Variable '{simbolo.nombre}' declarada pero no usada.")
 
 
@@ -102,6 +115,7 @@ class TS:
         simbolo = self.buscarSimbolo(nombre)
 
         if simbolo is None:
+            self.error(f"Error(SEMANTICO): Variable '{nombre}' no declarada en línea {linea}.")
             print(f"Error(Semantico): Variable '{nombre}' no declarada en línea {linea}.")
             return
 
@@ -114,21 +128,25 @@ class TS:
         simbolo = self.buscarSimbolo(nombre)
 
         if simbolo is None:
+            self.error(f"Error(SEMANTICO): Variable '{nombre}' no declarada en línea {linea}.")
             print(f"Error(SEMANTICO): Variable '{nombre}' no declarada en línea {linea}.")
             return
 
         if simbolo.esFuncion:
+            self.error(f"Error(SEMANTICO): '{nombre}' es una función, no una variable (línea {linea}).")
             print(f"Error(SEMANTICO): '{nombre}' es una función, no una variable (línea {linea}).")
             return
 
         simbolo.setUsado()
 
         if not simbolo.inicializado:
+            self.error(f"Error(SEMANTICO): Variable '{nombre}' sin ser inicializada (línea {linea}).")
             print(f"Error(SEMANTICO): Variable '{nombre}' sin ser inicializada (línea {linea}).")
     def declararVariable(self, nombre, tipo, linea):
         simbolo = ID(nombre, tipo)
 
         if not self.addSimbolo(simbolo):
+            self.error(f"Error(SEMANTICO): Variable '{nombre}' ya declarada en el contexto actual (línea {linea}).")
             print(f"Error(SEMANTICO): Variable '{nombre}' ya declarada en el contexto actual (linea {linea}).")
             return None
 
@@ -138,9 +156,11 @@ class TS:
         if simbolo is None or tipo_valor is None:
             return
         if simbolo.tipo == "int" and tipo_valor == "double":
+            self.error(f"Error(SEMANTICO): No se puede asignar 'double' a variable 'int' '{simbolo.nombre}' (línea {linea})")
             print(f"Error(SEMANTICO): No se puede asignar 'double' a variable 'int' '{simbolo.nombre}' (línea {linea})")
             return
         if simbolo.tipo == "double" and tipo_valor == "int":
+            self.advertencia(f"Advertencia(SEMANTICO): Conversion implícita de 'int' a 'double' en variable '{simbolo.nombre}' (línea {linea})")
             print(f" Advertencia(SEMANTICO): Conversion implícita de 'int' a 'double' en variable '{simbolo.nombre}' (línea {linea})")
         simbolo.setInicializado()
 
@@ -171,13 +191,16 @@ class TS:
             self.addSimbolo(funcion)
             return
         if not simbolo.esFuncion:
+            self.error(f"Error(SEMANTICO): '{nombre}' ya declarado como variable, no puede ser función (línea {linea})")
             print(f"Error(SEMANTICO): '{nombre}' ya declarado como variable, no puede ser función (línea {linea})")
             return
 
         if simbolo.tipo !=tipo or simbolo.parametros != parametros:
+            self.error(f"Error(SEMANTICO): Firma de función '{nombre}' no coincide con declaración previa (línea {linea})")
             print(f"Error(SEMANTICO): Firma de función '{nombre}' no coincide con declaración previa (línea {linea})")
             return
         if definida and simbolo.definida:
+            self.error(f"Error(SEMANTICO): Función '{nombre}' ya definida previamente (línea {linea})")
             print(f"Error(SEMANTICO): Función '{nombre}' ya definida previamente (línea {linea})")
             return
         if definida:
@@ -193,15 +216,18 @@ class TS:
         funcion = self.buscarSimbolo(nombre)
 
         if funcion is None:
+            self.error(f"Error(SEMANTICO): Función '{nombre}' no declarada (línea {linea})")
             print(f"Error(SEMANTICO): Función '{nombre}' no declarada (línea {linea})")
             return None
         if not funcion.esFuncion:
+            self.error(f"Error(SEMANTICO): '{nombre}' no es una función (línea {linea})")
             print(f"Error(SEMANTICO): '{nombre}' no es una función (línea {linea})")
             return None
         
         funcion.setUsado()
 
         if len(argumentos) != len(funcion.parametros):
+            self.error(f"Error(SEMANTICO): Número de argumentos para función '{nombre}' no coincide con la declaración (línea {linea})")
             print(f"Error(SEMANTICO): Número de argumentos para función '{nombre}' no coincide con la declaración (línea {linea})")
             return None
 
@@ -211,10 +237,12 @@ class TS:
                 return None
 
             if esperado == "int" and recibido == "double":
+                self.error(f"Error(SEMANTICO): No se puede pasar 'double' a parámetro 'int' en función '{nombre}' (línea {linea})")
                 print(f"Error(SEMANTICO): No se puede pasar 'double' a parámetro 'int' en función '{nombre}' (línea {linea})")
                 return None
 
             if esperado == "double" and recibido == "int":
+                self.advertencia(f"ADVERTENCIA(SEMANTICO): Conversión implícita de 'int' a 'double' en función '{nombre}' (línea {linea})")
                 print(f"ADVERTENCIA(SEMANTICO): Conversión implícita de 'int' a 'double' en función '{nombre}' (línea {linea})")
         return funcion.tipo
 
@@ -224,18 +252,61 @@ class TS:
             if ctx.tipoRetorno is not None:
 
                 if tipos is None:
+                    self.error(f"Error(SEMANTICO): La funcion debe retornar un valor(línea {linea})")
                     print(f"Error(SEMANTICO): La funcion debe retornar un valor(línea {linea})")
                     return
 
                 tipo = self.inferirTipo(tipos)
 
                 if ctx.tipoRetorno == "int" and tipo == "double":
+                    self.error(f"Error(SEMANTICO): No se puede retornar 'double' en función 'int' (línea {linea})")
                     print(f"Error(SEMANTICO): No se puede retornar 'double' en función 'int' (línea {linea})")
 
                 elif ctx.tipoRetorno == "double" and tipo == "int":
+                    self.advertencia(f"ADVERTENCIA(SEMANTICO): Conversión implícita de 'int' a 'double' en retorno de función (línea {linea})")
                     print(f"ADVERTENCIA(SEMANTICO): Conversión implícita de 'int' a 'double' en retorno de función (línea {linea})")
                 return
+        self.error(f"Error(SEMANTICO): Retorno fuera de función (línea {linea})")
         print(f"Error(SEMANTICO): Retorno fuera de función (línea {linea})")
+
+    def generarTabla(self):
+        with open("output/tabla_simbolos.txt", "w", encoding="utf-8") as archivo:
+            archivo.write("TABLA DE SIMBOLOS\n")
+            archivo.write("="*60 + "\n")
+
+            for i, contexto in enumerate(self.historial):
+
+                archivo.write(f"\nContexto[{i}] '{contexto.nombre}':\n")
+                archivo.write("-"*60 + "\n")
+
+                for simbolo in contexto.simbolos.values():
+                    archivo.write(f"{simbolo}\n")
+
+                if not contexto.simbolos:
+                    archivo.write("Sin simbolos declarados\n")
+    def generarReporte(self):
+        with open("output/reporte_semantico.txt","w", encoding="utf-8") as archivo:
+
+            archivo.write("REPORTE DE COMPILACION \n")
+            archivo.write("="*60 + "\n\n")
+
+            archivo.write("No se encontraron errores sintácticos.\n\n")
+
+            archivo.write(f"ERRORES SEMANTICOS ({len(self.errores)})\n")
+            archivo.write("-" * 60 + "\n")
+
+            for error in self.errores:
+                archivo.write(error + "\n")
+
+            archivo.write(f"\nADVERTENCIAS SEMANTICAS ({len(self.advertencias)})\n")
+            archivo.write("-" * 60 + "\n")
+
+            for advertencia in self.advertencias:
+                archivo.write(advertencia + "\n")
+
+            if not self.errores:
+                archivo.write("\nCompilación exitosa. No se encontraron errores semánticos.\n")
+
     
     def __repr__(self):
         out = []
