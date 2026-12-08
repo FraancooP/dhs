@@ -89,7 +89,24 @@ class Escucha(compiladorListener):
 
     def enterBloque(self, ctx):
         print("  " * self.indent + "Entrando a bloque")
-        self.ts.addContexto("bloque")
+        #self.ts.addContexto("bloque")
+        #self.indent += 1
+        padre = ctx.parentCtx
+
+        if isinstance(padre, compiladorParser.DeclaracionDeFuncionContext):
+            nombre = padre.ID().getText()
+            tipo = padre.tipo().getText()
+
+            parametros = [
+                p.tipo().getText()
+                for p in padre.parametros().parametro()
+            ]
+
+            self.ts.declararFuncion(nombre, tipo, parametros, padre.start.line,True)
+            self.ts.addContexto(nombre)
+
+        else:
+            self.ts.addContexto("bloque")
         self.indent += 1
 
     def exitBloque(self, ctx):
@@ -100,12 +117,19 @@ class Escucha(compiladorListener):
     # ASIGNACIONES
 
     def exitAsignacion(self, ctx: compiladorParser.AsignacionContext):
-        if ctx.ID():
-            self.ts.asignar(
-                ctx.ID().getText(),
-                ctx.start.line,
-                ctx.ASIG() is None
-            )
+        if ctx.ID() is None or ctx.parser.getNumberOfSyntaxErrors():
+            return
+
+        nombre = ctx.ID().getText()
+        linea = ctx.start.line
+
+        if ctx.ASIG():
+            tipos = self.obtenerTipos(ctx.opal())
+            tipo_valor = self.ts.inferirTipo(tipos)
+
+            self.ts.asignar(nombre, linea, tipo_valor=tipo_valor)
+        else:
+            self.ts.asignar(nombre, linea, incremento=True)
     def exitFactor(self, ctx: compiladorParser.FactorContext):
         if ctx.ID():
             self.ts.usarVariable(ctx.ID().getText(), ctx.start.line)
@@ -125,7 +149,22 @@ class Escucha(compiladorListener):
             if hasattr(hijo, "getChildren"):
                 tipos.extend(self.obtenerTipos(hijo))
         return tipos
+
+    #FUNCIONES
+    def exitPrototipoDeFuncion(self, ctx):
+        nombre = ctx.ID().getText()
+        tipo = ctx.tipo().getText()
+
+        parametros = [
+            p.tipo().getText()
+            for p in ctx.parametros().parametro()
+        ]
+
+        self.ts.declararFuncion(nombre, tipo, parametros, ctx.start.line)
       
+
+
+
     def __str__(self):
         return "Se hicieron " + str(self.declaracion) + " declaraciones\n" + \
                 "Se visitaron " + str(self.numNodos) + " nodos"
