@@ -29,9 +29,10 @@ class ID:
 
 class Contexto:
     """Contexto (scope) con un diccionario de símbolos."""
-    def __init__(self, nombre="<anon>"):
+    def __init__(self, nombre="<anon>", tipoRetorno=None):
         self.nombre = nombre
         self.simbolos = {}  # nombre -> ID
+        self.tipoRetorno = tipoRetorno
 
     def addSimbolo(self, id_obj: ID):
         if id_obj.nombre in self.simbolos:
@@ -59,8 +60,8 @@ class TS:
             cls._instancia = TS()
         return cls._instancia
 
-    def addContexto(self, nombre="anon"):
-        ctx = Contexto(nombre)
+    def addContexto(self, nombre="anon", tipoRetorno=None):
+        ctx = Contexto(nombre, tipoRetorno)
         self.contextos.append(ctx)
         self.historial.append(ctx)
         return ctx
@@ -87,8 +88,15 @@ class TS:
     def verificarNoUsadas(self):
         for contexto in self.historial:
             for simbolo in contexto.simbolos.values():
-                if not simbolo.esFuncion and not simbolo.usado:
-                    print(f"Advertencia(SEMANTICO): Variable '{simbolo.nombre}' declarada pero no usada en contexto '{contexto.nombre}'.")
+
+                if simbolo.esFuncion:
+                    if simbolo.usado and not simbolo.definida:
+                        print(f"Error(SEMANTICO): Función '{simbolo.nombre}' declarada pero no definida.")
+                    elif not simbolo.usado and simbolo.nombre != "main":
+                        print(f"Advertencia(SEMANTICO): Función '{simbolo.nombre}' declarada pero no usada.")
+                elif not simbolo.usado:
+                    print(f"Advertencia(SEMANTICO): Variable '{simbolo.nombre}' declarada pero no usada.")
+
 
     def asignar(self, nombre, linea, incremento=False, tipo_valor=None):
         simbolo = self.buscarSimbolo(nombre)
@@ -105,15 +113,18 @@ class TS:
     def usarVariable(self, nombre, linea):
         simbolo = self.buscarSimbolo(nombre)
 
-        if nombre is None:
+        if simbolo is None:
             print(f"Error(SEMANTICO): Variable '{nombre}' no declarada en línea {linea}.")
+            return
+
+        if simbolo.esFuncion:
+            print(f"Error(SEMANTICO): '{nombre}' es una función, no una variable (línea {linea}).")
             return
 
         simbolo.setUsado()
 
         if not simbolo.inicializado:
-            print(f"Error(SEMANTICO): Variable '{nombre}' sin inicializar (linea {linea}) ")
-
+            print(f"Error(SEMANTICO): Variable '{nombre}' sin ser inicializada (línea {linea}).")
     def declararVariable(self, nombre, tipo, linea):
         simbolo = ID(nombre, tipo)
 
@@ -171,7 +182,61 @@ class TS:
             return
         if definida:
             simbolo.definida = True
+    def declararParametros(self, nombre, tipo, linea):
+        simbolo = self.declararVariable(nombre, tipo, linea)
 
+        if simbolo is not None:
+            simbolo.setInicializado()  # Los parámetros se consideran inicializados al entrar a la función
+
+
+    def llamarFuncion(self, nombre, argumentos, linea):
+        funcion = self.buscarSimbolo(nombre)
+
+        if funcion is None:
+            print(f"Error(SEMANTICO): Función '{nombre}' no declarada (línea {linea})")
+            return None
+        if not funcion.esFuncion:
+            print(f"Error(SEMANTICO): '{nombre}' no es una función (línea {linea})")
+            return None
+        
+        funcion.setUsado()
+
+        if len(argumentos) != len(funcion.parametros):
+            print(f"Error(SEMANTICO): Número de argumentos para función '{nombre}' no coincide con la declaración (línea {linea})")
+            return None
+
+        for esperado, recibido in zip(funcion.parametros, argumentos):
+
+            if recibido is None:
+                return None
+
+            if esperado == "int" and recibido == "double":
+                print(f"Error(SEMANTICO): No se puede pasar 'double' a parámetro 'int' en función '{nombre}' (línea {linea})")
+                return None
+
+            if esperado == "double" and recibido == "int":
+                print(f"ADVERTENCIA(SEMANTICO): Conversión implícita de 'int' a 'double' en función '{nombre}' (línea {linea})")
+        return funcion.tipo
+
+    def verificarRetorno(self, tipos, linea):
+        for ctx in reversed(self.contextos):
+
+            if ctx.tipoRetorno is not None:
+
+                if tipos is None:
+                    print(f"Error(SEMANTICO): La funcion debe retornar un valor(línea {linea})")
+                    return
+
+                tipo = self.inferirTipo(tipos)
+
+                if ctx.tipoRetorno == "int" and tipo == "double":
+                    print(f"Error(SEMANTICO): No se puede retornar 'double' en función 'int' (línea {linea})")
+
+                elif ctx.tipoRetorno == "double" and tipo == "int":
+                    print(f"ADVERTENCIA(SEMANTICO): Conversión implícita de 'int' a 'double' en retorno de función (línea {linea})")
+                return
+        print(f"Error(SEMANTICO): Retorno fuera de función (línea {linea})")
+    
     def __repr__(self):
         out = []
         for i, ctx in enumerate(self.historial):

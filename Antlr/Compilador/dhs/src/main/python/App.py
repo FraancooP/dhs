@@ -8,7 +8,7 @@ from Escucha import Escucha
 
 #antlr4 -Dlanguage=Python3 -visitor compilador.g4 -o .
 def main(argv):
-    archivo = "/home/franco/Escritorio/DHS2025/Antlr/Compilador/input/test_funciones.txt"
+    archivo = "/home/franco/Escritorio/DHS2025/Antlr/Compilador/input/test_balance.txt"
     if len(argv) > 1:
         archivo = argv[1]
     

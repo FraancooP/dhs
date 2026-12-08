@@ -103,7 +103,14 @@ class Escucha(compiladorListener):
             ]
 
             self.ts.declararFuncion(nombre, tipo, parametros, padre.start.line,True)
-            self.ts.addContexto(nombre)
+            self.ts.addContexto(nombre,tipo)
+            #Registrar los parametros
+            for p in padre.parametros().parametro():
+                self.ts.declararParametros(
+                    p.ID().getText(),
+                    p.tipo().getText(),
+                    p.start.line
+                )
 
         else:
             self.ts.addContexto("bloque")
@@ -131,6 +138,9 @@ class Escucha(compiladorListener):
         else:
             self.ts.asignar(nombre, linea, incremento=True)
     def exitFactor(self, ctx: compiladorParser.FactorContext):
+        if ctx.parser.getNumberOfSyntaxErrors():
+            return
+
         if ctx.ID():
             self.ts.usarVariable(ctx.ID().getText(), ctx.start.line)
 
@@ -144,7 +154,7 @@ class Escucha(compiladorListener):
             if ctx.ID():
                 return [self.ts.tipoVariable(ctx.ID().getText())]
             if ctx.llamadaFuncion():
-                return [None]
+                return [ctx.llamadaFuncion().tipo_retorno]
         for hijo in ctx.getChildren():
             if hasattr(hijo, "getChildren"):
                 tipos.extend(self.obtenerTipos(hijo))
@@ -162,9 +172,31 @@ class Escucha(compiladorListener):
 
         self.ts.declararFuncion(nombre, tipo, parametros, ctx.start.line)
       
+    def exitLlamadaFuncion(self, ctx):
+        ctx.tipo_retorno = None
 
+        if ctx.parser.getNumberOfSyntaxErrors():
+            return
 
+        nombre = ctx.ID().getText()
+        argumentos = []
 
+        for argumento in ctx.argumentos().opal():
+            tipo = self.obtenerTipos(argumento)
+            argumentos.append(self.ts.inferirTipo(tipo))
+
+        ctx.tipo_retorno = self.ts.llamarFuncion(nombre, argumentos, ctx.start.line)
+
+    def exitRetorno(self, ctx):
+        if ctx.parser.getNumberOfSyntaxErrors():
+            return
+
+        tipos = None
+
+        if ctx.opal():
+            tipos = self.obtenerTipos(ctx.opal())
+
+        self.ts.verificarRetorno(tipos, ctx.start.line)
     def __str__(self):
         return "Se hicieron " + str(self.declaracion) + " declaraciones\n" + \
                 "Se visitaron " + str(self.numNodos) + " nodos"
