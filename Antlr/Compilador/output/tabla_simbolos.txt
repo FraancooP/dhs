@@ -1,0 +1,37 @@
+TABLA DE SIMBOLOS
+============================================================
+
+Contexto[0] 'global':
+------------------------------------------------------------
+Funcion(nombre=sumar, retorno=int, parametros=['int', 'int'], definida=True), usado=True
+Funcion(nombre=main, retorno=int, parametros=[], definida=True), usado=False
+
+Contexto[1] 'main':
+------------------------------------------------------------
+ID(nombre=base, tipo=int, init=True, used=True)
+ID(nombre=total, tipo=int, init=True, used=True)
+
+Contexto[2] 'for':
+------------------------------------------------------------
+ID(nombre=i, tipo=int, init=True, used=True)
+
+Contexto[3] 'bloque':
+------------------------------------------------------------
+Sin simbolos declarados
+
+Contexto[4] 'bloque':
+------------------------------------------------------------
+Sin simbolos declarados
+
+Contexto[5] 'bloque':
+------------------------------------------------------------
+Sin simbolos declarados
+
+Contexto[6] 'bloque':
+------------------------------------------------------------
+Sin simbolos declarados
+
+Contexto[7] 'sumar':
+------------------------------------------------------------
+ID(nombre=a, tipo=int, init=True, used=True)
+ID(nombre=b, tipo=int, init=True, used=True)

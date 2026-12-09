@@ -16,6 +16,8 @@ class Escucha(compiladorListener):
 
     def enterPrograma(self, ctx: compiladorParser.ProgramaContext):
         print("Comienza el parsing")
+        Path("output/codigo_tres_direcciones.txt").unlink(missing_ok=True)
+        Path("output/codigo_optimizado.txt").unlink(missing_ok=True)
 
     def exitPrograma(self, ctx: compiladorParser.ProgramaContext):
         print("Fin del parsing")

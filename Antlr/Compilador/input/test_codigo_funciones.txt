@@ -1,0 +1,26 @@
+int sumar(int a, int b);
+
+int multiplicar(int a, int b) {
+    return a * b;
+}
+
+int sumar(int a, int b) {
+    int resultado = a + b;
+    return resultado;
+}
+
+int main() {
+
+    int x = 5;
+    int y = 10;
+
+    int total = sumar(x, y);
+
+    int producto = multiplicar(total, 2);
+
+    int resultado = sumar(2 + 3, 4 * 5);
+
+    sumar(x, y);
+
+    return producto + resultado;
+}

@@ -1,0 +1,44 @@
+function main:
+t1 = 3 * 4
+t2 = 2 + t1
+base = t2
+total = 0
+i = 0
+L1:
+if i < 3 goto L2
+goto L3
+L2:
+param total
+param i
+t3 = call sumar, 2
+total = t3
+i = i + 1
+goto L1
+L3:
+if total == 3 goto L6
+goto L5
+L6:
+if base > 10 goto L4
+goto L5
+L4:
+t4 = total + base
+total = t4
+goto L7
+L5:
+total = 0
+L7:
+L8:
+if total > 15 goto L9
+goto L10
+L9:
+total = total - 1
+goto L8
+L10:
+return total
+endfunc
+function sumar:
+param a
+param b
+t5 = a + b
+return t5
+endfunc
